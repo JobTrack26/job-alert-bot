@@ -1,6 +1,7 @@
 {
   "workable": [
     "aion",
+    "apna",
     "assistiq",
     "awesomemotive",
     "burq",
@@ -81,6 +82,7 @@
     "pineparkhealth",
     "purefacts_jobs",
     "rippling",
+    "smarttech",
     "terminal",
     "threatdown",
     "tightknit",
@@ -128,7 +130,8 @@
     "storm8",
     "stratio",
     "truvio",
-    "unibuddy-1668416154"
+    "unibuddy-1668416154",
+    "xataio-1680192386"
   ],
   "pinpoint": [
     "clearview",
