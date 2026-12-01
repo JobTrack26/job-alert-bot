@@ -7,6 +7,7 @@
     "burq",
     "capgemini-insurance",
     "d2b-1",
+    "digital-368",
     "fortanix",
     "fuku",
     "huggingface",
@@ -26,11 +27,13 @@
     "trexquant",
     "upkoi-inc",
     "volga-partners",
+    "weatherbug",
     "weekday-1",
     "workana-premium",
     "xplore-inc"
   ],
   "smartrecruiters": [
+    "AccorCorpo",
     "AlMosafer",
     "AristaNetworks",
     "Assent",
@@ -63,6 +66,7 @@
     "abax-health",
     "absencesoft",
     "alder-property-management",
+    "arcadiacareers",
     "armilla-ai",
     "autonomy-health",
     "bronco-ai",
@@ -80,6 +84,7 @@
     "osn",
     "oxbridge-health",
     "ozmocareers",
+    "panacea-financial-careers",
     "pear-suites-career-page",
     "pineparkhealth",
     "purefacts_jobs",
@@ -112,6 +117,7 @@
     "madewithlove",
     "miaplatform",
     "patsnap",
+    "somniosoftware",
     "synera",
     "techbizglobal",
     "tether",
@@ -160,6 +166,7 @@
     "reveleer",
     "serious-development",
     "solen-software-group",
+    "triocompany",
     "tristero"
   ]
 }
