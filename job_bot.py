@@ -6,7 +6,7 @@ from pathlib import Path
 import requests
 from email.message import EmailMessage
 import smtplib
-
+import time
 
 TG_TOKEN = os.environ["TG_BOT_TOKEN"]
 TG_CHAT_ID = os.environ["TG_CHAT_ID"]
@@ -180,17 +180,25 @@ def fetch_referrals(seen):
     return found
 
 
-def send_telegram(text):
-    requests.post(
-        f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
-        json={
-            "chat_id": TG_CHAT_ID,
-            "text": text,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        },
-        timeout=20,
-    ).raise_for_status()
+def send_telegram(text, retries=3):
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": text[:4096],  # stay within Telegram's 4096-char limit
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    for attempt in range(retries):
+        try:
+            resp = requests.post(url, json=payload, timeout=15)
+            resp.raise_for_status()
+            return True
+        except requests.RequestException as e:
+            if attempt < retries - 1:
+                time.sleep(2 ** (attempt + 1))  # 2s, 4s backoff
+            else:
+                print(f"[WARN] Telegram send failed after {retries} attempts: {e}")
+                return False
 
 def send_jobs_email(alerts):
     app_password = os.environ.get("GMAIL_APP_PASSWORD")
