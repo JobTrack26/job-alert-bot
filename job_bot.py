@@ -231,14 +231,23 @@ def main():
     alerts.extend(fetch_referrals(seen))
 
     if alerts:
+        try:
+            send_jobs_email(alerts)
+        except Exception as e:
+            print(f"[WARN] Email send failed: {e}")
+
         for i in range(0, len(alerts), 10):
             chunk = alerts[i : i + 10]
             lines = [
                 f'<b>[{html.escape(src)}]</b>\n• <a href="{html.escape(url)}">{html.escape(title)}</a>'
                 for src, title, url in chunk
             ]
-            send_telegram("<b>New Job Alerts</b>\n\n" + "\n\n".join(lines))
-        send_jobs_email(alerts)
+            try:
+                send_telegram("<b>New Job Alerts</b>\n\n" + "\n\n".join(lines))
+            except Exception as e:
+                print(f"[WARN] Telegram chunk {i // 10 + 1} failed: {e}")
+            time.sleep(1)
+
         save_seen(seen)
 
 
