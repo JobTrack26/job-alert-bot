@@ -181,7 +181,7 @@ def fetch_referrals(seen):
 
 
 def send_telegram(text, retries=3):
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    url = f"https://api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
         "text": text[:4096],  # stay within Telegram's 4096-char limit
