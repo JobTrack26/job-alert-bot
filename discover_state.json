@@ -1,10 +1,10 @@
 {
   "pages": {
-    "site:jobs.ashbyhq.com (\"AI Engineer\" OR \"Founding Engineer\") (\"India\" OR \"Bengaluru\" OR \"Remote\")": 16,
-    "site:jobs.ashbyhq.com (\"LLM\" OR \"AI Agents\" OR \"Full Stack\") (\"Python\" OR \"TypeScript\")": 16,
-    "(site:boards.greenhouse.io OR site:job-boards.greenhouse.io) (\"AI Engineer\" OR \"Founding Engineer\") (\"India\" OR \"Bengaluru\" OR \"Remote\")": 16,
-    "(site:boards.greenhouse.io OR site:job-boards.greenhouse.io) (\"Backend\" OR \"Platform Engineer\") (\"Python\" OR \"TypeScript\") (\"India\" OR \"Remote\")": 16,
-    "site:jobs.lever.co (\"AI Engineer\" OR \"Founding Engineer\") (\"India\" OR \"Bengaluru\" OR \"Remote\")": 2,
-    "site:jobs.lever.co (\"Full Stack\" OR \"Backend Engineer\") (\"Python\" OR \"TypeScript\") (\"India\" OR \"Remote\")": 16
+    "site:jobs.ashbyhq.com (\"AI Engineer\" OR \"Founding Engineer\") (\"India\" OR \"Bengaluru\" OR \"Remote\")": 17,
+    "site:jobs.ashbyhq.com (\"LLM\" OR \"AI Agents\" OR \"Full Stack\") (\"Python\" OR \"TypeScript\")": 17,
+    "(site:boards.greenhouse.io OR site:job-boards.greenhouse.io) (\"AI Engineer\" OR \"Founding Engineer\") (\"India\" OR \"Bengaluru\" OR \"Remote\")": 17,
+    "(site:boards.greenhouse.io OR site:job-boards.greenhouse.io) (\"Backend\" OR \"Platform Engineer\") (\"Python\" OR \"TypeScript\") (\"India\" OR \"Remote\")": 1,
+    "site:jobs.lever.co (\"AI Engineer\" OR \"Founding Engineer\") (\"India\" OR \"Bengaluru\" OR \"Remote\")": 3,
+    "site:jobs.lever.co (\"Full Stack\" OR \"Backend Engineer\") (\"Python\" OR \"TypeScript\") (\"India\" OR \"Remote\")": 17
   }
 }
