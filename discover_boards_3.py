@@ -12,31 +12,38 @@ HEADERS = {"User-Agent": "JobAlertBot3Discovery/1.0"}
 TECH_CHECK_KEYWORDS = [
     "ai", "llm", "machine learning", "python", "typescript",
     "full stack", "full-stack", "fullstack", "backend", "software engineer",
-    "founding engineer", "agent", "mlops", "data",
+    "founding engineer", "agent", "mlops",
 ]
 
 PATTERNS = {
     "recruitee": re.compile(r"https?://([a-z0-9-]+)\.recruitee\.com", re.I),
     "personio": re.compile(r"https?://([a-z0-9-]+)\.jobs\.personio\.de", re.I),
     "bamboohr": re.compile(r"https?://([a-z0-9-]+)\.bamboohr\.com/careers", re.I),
+    "gem": re.compile(r"https?://jobs\.gem\.com/([a-z0-9-]+)", re.I),
+    "dover": re.compile(r"https?://app\.dover\.com/(?:jobs|apply)/([a-z0-9-]+)", re.I),
 }
 
-SKIP_SLUGS = {"www", "app", "api", "help", "support", "blog", "docs", "status", "jobs"}
+SKIP_SLUGS = {"www", "app", "api", "help", "support", "blog", "docs", "status", "jobs", "apply"}
 
 DDG_QUERIES = [
     'site:recruitee.com ("AI engineer" OR "applied AI" OR "LLM" OR "full stack") ("remote" OR "europe" OR "dubai")',
-    'site:recruitee.com ("founding engineer" OR "python" OR "typescript") "remote"',
+    'site:recruitee.com ("founding engineer" OR "python" OR "typescript") ("remote" OR "visa" OR "relocation")',
     'site:jobs.personio.de ("AI engineer" OR "machine learning" OR "LLM" OR "full stack") ("remote" OR "visa" OR "english")',
     'site:jobs.personio.de ("python" OR "backend engineer") ("remote" OR "relocation")',
     'site:bamboohr.com/careers ("AI engineer" OR "full stack" OR "python" OR "LLM") ("remote" OR "dubai" OR "uae" OR "india")',
     'site:bamboohr.com/careers ("software engineer" OR "machine learning") ("remote" OR "europe" OR "emea")',
+    'site:jobs.gem.com ("AI engineer" OR "founding engineer" OR "full stack") ("remote" OR "india" OR "europe")',
+    'site:app.dover.com/jobs ("AI engineer" OR "founding engineer" OR "full stack") ("remote" OR "india" OR "europe")',
 ]
 
 
 def load_boards():
     if BOARDS_FILE.exists():
         return json.loads(BOARDS_FILE.read_text(encoding="utf-8"))
-    return {"recruitee": [], "personio": [], "bamboohr": []}
+    return {
+        "recruitee": [], "personio": [], "bamboohr": [],
+        "gem": [], "dover": [], "workday": [], "custom_urls": [],
+    }
 
 
 def extract_slugs(text, found):
@@ -61,7 +68,7 @@ def harvest_ddg(found):
 
 
 def harvest_hn(found):
-    for domain in ["recruitee.com", "jobs.personio.de", "bamboohr.com/careers"]:
+    for domain in ["recruitee.com", "jobs.personio.de", "bamboohr.com/careers", "jobs.gem.com", "app.dover.com"]:
         try:
             r = requests.get(
                 "https://hn.algolia.com/api/v1/search_by_date",
@@ -73,19 +80,6 @@ def harvest_hn(found):
                 for hit in r.json().get("hits", []):
                     blob = f"{hit.get('url', '')} {hit.get('comment_text', '')} {hit.get('story_text', '')}"
                     extract_slugs(blob, found)
-        except Exception:
-            continue
-
-
-def harvest_public_apis(found):
-    for url in [
-        "https://www.arbeitnow.com/api/job-board-api",
-        "https://himalayas.app/jobs/api?limit=100",
-    ]:
-        try:
-            r = requests.get(url, headers=HEADERS, timeout=15)
-            if r.status_code == 200:
-                extract_slugs(r.text, found)
         except Exception:
             continue
 
@@ -112,6 +106,18 @@ def verify_slug(task):
                 titles = " ".join(j.get("jobOpeningName", "") for j in r.json().get("result", [])).lower()
                 if any(k in titles for k in TECH_CHECK_KEYWORDS):
                     return ats, slug
+        elif ats == "gem":
+            r = requests.get(f"https://api.gem.com/job_board/v0/{slug}/job_posts", headers=HEADERS, timeout=10)
+            if r.status_code == 200:
+                titles = " ".join(j.get("title", "") for j in r.json()).lower()
+                if any(k in titles for k in TECH_CHECK_KEYWORDS):
+                    return ats, slug
+        elif ats == "dover":
+            r = requests.get(f"https://app.dover.com/api/v1/careers-page/{slug}/jobs", headers=HEADERS, timeout=10)
+            if r.status_code == 200:
+                titles = " ".join(j.get("title", "") for j in r.json().get("results", [])).lower()
+                if any(k in titles for k in TECH_CHECK_KEYWORDS):
+                    return ats, slug
     except Exception:
         pass
     return None
@@ -124,7 +130,6 @@ def main():
 
     harvest_ddg(candidates)
     harvest_hn(candidates)
-    harvest_public_apis(candidates)
 
     to_verify = [
         (ats, slug)
@@ -132,7 +137,7 @@ def main():
         for slug in slugs
         if slug not in existing[ats]
     ]
-    print(f"Found {len(to_verify)} new candidate slugs to verify...")
+    print(f"Found {len(to_verify)} new candidate direct career boards to verify...")
 
     added = 0
     with ThreadPoolExecutor(max_workers=15) as pool:
@@ -143,9 +148,13 @@ def main():
                 added += 1
                 print(f"[+] Verified {ats}: {slug}")
 
-    updated = {ats: sorted(existing[ats]) for ats in PATTERNS}
-    BOARDS_FILE.write_text(json.dumps(updated, indent=2), encoding="utf-8")
-    print(f"Done. Added {added} new verified boards.")
+    for ats in PATTERNS:
+        boards[ats] = sorted(existing[ats])
+    boards.setdefault("workday", [])
+    boards.setdefault("custom_urls", [])
+
+    BOARDS_FILE.write_text(json.dumps(boards, indent=2), encoding="utf-8")
+    print(f"Done. Added {added} new verified direct company boards.")
 
 
 if __name__ == "__main__":
