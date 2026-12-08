@@ -183,7 +183,7 @@ def fetch_referrals(seen):
 def send_telegram(text, retries=3):
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
     payload = {
-        "chat_id": TELEGRAM_CHAT_ID,
+        "chat_id": TG_CHAT_ID,
         "text": text[:4096],  # stay within Telegram's 4096-char limit
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
@@ -199,6 +199,7 @@ def send_telegram(text, retries=3):
             else:
                 print(f"[WARN] Telegram send failed after {retries} attempts: {e}")
                 return False
+
 
 def send_jobs_email(alerts):
     app_password = os.environ.get("GMAIL_APP_PASSWORD")
@@ -222,6 +223,7 @@ def send_jobs_email(alerts):
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
         smtp.login(sender, app_password)
         smtp.send_message(msg)
+
 
 def main():
     seen = load_seen()
