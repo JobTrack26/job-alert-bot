@@ -9,7 +9,7 @@ import time
 import xml.etree.ElementTree as ET
 import requests
 
-TG_TOKEN = os.environ["TG_BOT_TOKEN"]
+TG_TOKEN = os.environ["TG_BOT_TOKEN_3"]
 TG_CHAT_ID = os.environ["TG_CHAT_ID"]
 
 ROLE_KEYWORDS = [
