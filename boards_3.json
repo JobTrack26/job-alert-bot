@@ -1,30 +1,64 @@
 {
   "recruitee": [
+    "aidigital",
+    "companiongroupltd",
+    "constructivedialogue",
     "deepset",
-    "rasa",
-    "photoroom",
-    "n8n",
+    "dvtcareers",
+    "eworgmbh",
+    "helloprint",
     "langdock",
-    "tactiq",
-    "voiceflow",
+    "leapsome",
+    "makersitegmbh",
+    "n8n",
+    "photoroom",
+    "prenosis",
+    "qualifyzegmbh",
+    "rasa",
+    "riverflex",
+    "spro",
     "supernormal",
-    "leapsome"
+    "tactiq",
+    "tether",
+    "thecodest",
+    "voiceflow"
   ],
   "personio": [
+    "1komma5grad",
     "aleph-alpha",
-    "parloa",
-    "merantix",
     "celonis",
-    "helsing",
     "deepl",
+    "helsing",
+    "merantix",
+    "merantix-momentum",
     "neura-robotics",
-    "taktile"
+    "ommax",
+    "parloa",
+    "personio",
+    "shipzero",
+    "spread-gmbh",
+    "super-ai",
+    "taktile",
+    "vmray-gmbh"
   ],
   "bamboohr": [
     "careem",
-    "tabby",
+    "cellulant",
     "g42",
     "kitopi",
-    "propertyfinder"
-  ]
+    "propertyfinder",
+    "tabby"
+  ],
+  "gem": [
+    "go-cadre",
+    "ocient-inc-",
+    "oxus",
+    "signoz",
+    "terminal",
+    "vantora",
+    "zalos-ai"
+  ],
+  "dover": [],
+  "workday": [],
+  "custom_urls": []
 }
