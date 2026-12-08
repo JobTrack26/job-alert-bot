@@ -4,8 +4,10 @@ import html
 import json
 import os
 from pathlib import Path
+import re
 import smtplib
 import time
+from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 import requests
 
@@ -33,13 +35,16 @@ LOCATION_KEYWORDS = [
     "india", "bengaluru", "bangalore", "hyderabad", "pune", "mumbai",
     "chennai", "delhi", "gurugram", "noida", "apac",
     "dubai", "uae", "abu dhabi", "mena",
-    "europe", "eu", "emea", "uk", "germany", "netherlands", "spain",
-    "france", "poland", "ireland", "estonia", "sweden", "visa", "relocation",
+    "europe", "eu", "emea", "uk", "london", "germany", "berlin", "munich",
+    "netherlands", "amsterdam", "spain", "france", "paris", "poland",
+    "ireland", "estonia", "sweden", "visa", "relocation",
 ]
 
 BOARDS_FILE = Path("boards_3.json")
 STATE_FILE = Path("seen_jobs_3.json")
-HEADERS = {"User-Agent": "JobAlertBot3/1.0"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; JobAlertBot3/1.0)"}
+LINK_RE = re.compile(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.I | re.S)
+TAG_RE = re.compile(r"<[^>]+>")
 
 
 def load_seen():
@@ -56,55 +61,51 @@ def load_boards():
     if BOARDS_FILE.exists():
         return json.loads(BOARDS_FILE.read_text(encoding="utf-8"))
     return {
-        "recruitee": [
-            "deepset", "rasa", "photoroom", "n8n", "langdock",
-            "tactiq", "voiceflow", "supernormal", "leapsome",
-        ],
-        "personio": [
-            "aleph-alpha", "parloa", "merantix", "celonis",
-            "helsing", "deepl", "neura-robotics", "taktile",
-        ],
-        "bamboohr": [
-            "careem", "tabby", "g42", "kitopi", "propertyfinder",
-        ],
+        "recruitee": ["deepset", "rasa", "photoroom", "n8n", "langdock", "voiceflow", "leapsome"],
+        "personio": ["aleph-alpha", "parloa", "merantix", "helsing", "deepl", "taktile"],
+        "bamboohr": ["careem", "tabby", "g42", "kitopi", "propertyfinder"],
+        "gem": [],
+        "dover": [],
+        "workday": [],
+        "custom_urls": [],
     }
 
 
-def matches_filters(title, location="", extra_text="", require_location=True):
+def matches_filters(title, location="", require_location=True):
     low_title = title.lower()
     if any(bad in low_title for bad in EXCLUDE_TITLE_KEYWORDS):
         return False
-    combined = f"{title} {location} {extra_text}".lower()
-    role_ok = any(k in low_title or k in combined for k in ROLE_KEYWORDS)
+    combined = f"{title} {location}".lower()
+    role_ok = any(k in low_title for k in ROLE_KEYWORDS)
     loc_ok = (not require_location) or any(k in combined for k in LOCATION_KEYWORDS)
     return role_ok and loc_ok
 
 
-# ---------- 1. Direct Company ATS Portals (Recruitee, Personio, BambooHR) ----------
-
-def _poll_company_board(task):
-    ats, slug = task
+def _poll_board(task):
+    ats, item = task
     jobs_out = []
     try:
         if ats == "recruitee":
-            r = requests.get(f"https://{slug}.recruitee.com/api/offers/", headers=HEADERS, timeout=12)
+            r = requests.get(f"https://{item}.recruitee.com/api/offers/", headers=HEADERS, timeout=12)
             if r.status_code == 200:
                 for j in r.json().get("offers", []):
                     loc = j.get("location") or ("Remote" if j.get("remote") else "")
-                    url = j.get("careers_url") or f"https://{slug}.recruitee.com/o/{j.get('slug', '')}"
-                    jobs_out.append((f"recruitee:{slug}:{j.get('id')}", f"Recruitee · {slug}", j.get("title", ""), loc, url, ""))
+                    url = j.get("careers_url") or f"https://{item}.recruitee.com/o/{j.get('slug', '')}"
+                    jobs_out.append((f"recruitee:{item}:{j.get('id')}", f"Recruitee · {item}", j.get("title", ""), loc, url))
+
         elif ats == "personio":
-            r = requests.get(f"https://{slug}.jobs.personio.de/xml", headers=HEADERS, timeout=12)
+            r = requests.get(f"https://{item}.jobs.personio.de/xml", headers=HEADERS, timeout=12)
             if r.status_code == 200 and r.text.strip().startswith("<"):
                 root = ET.fromstring(r.content)
                 for pos in root.findall(".//position"):
                     jid = (pos.findtext("id") or "").strip()
                     title = (pos.findtext("name") or "").strip()
                     office = (pos.findtext("office") or "").strip()
-                    url = f"https://{slug}.jobs.personio.de/job/{jid}"
-                    jobs_out.append((f"personio:{slug}:{jid}", f"Personio · {slug}", title, office, url, ""))
+                    url = f"https://{item}.jobs.personio.de/job/{jid}"
+                    jobs_out.append((f"personio:{item}:{jid}", f"Personio · {item}", title, office, url))
+
         elif ats == "bamboohr":
-            r = requests.get(f"https://{slug}.bamboohr.com/careers/list", headers=HEADERS, timeout=12)
+            r = requests.get(f"https://{item}.bamboohr.com/careers/list", headers=HEADERS, timeout=12)
             if r.status_code == 200:
                 for j in r.json().get("result", []):
                     jid = j.get("id")
@@ -112,180 +113,76 @@ def _poll_company_board(task):
                     loc = ", ".join(filter(None, [loc_obj.get("city"), loc_obj.get("country")]))
                     if j.get("isRemote"):
                         loc = f"Remote ({loc})" if loc else "Remote"
-                    url = f"https://{slug}.bamboohr.com/careers/{jid}"
-                    jobs_out.append((f"bamboohr:{slug}:{jid}", f"BambooHR · {slug}", j.get("jobOpeningName", ""), loc, url, ""))
+                    url = f"https://{item}.bamboohr.com/careers/{jid}"
+                    jobs_out.append((f"bamboohr:{item}:{jid}", f"BambooHR · {item}", j.get("jobOpeningName", ""), loc, url))
+
+        elif ats == "gem":
+            r = requests.get(f"https://api.gem.com/job_board/v0/{item}/job_posts", headers=HEADERS, timeout=12)
+            if r.status_code == 200:
+                for j in r.json():
+                    loc = (j.get("location") or {}).get("name", "") if isinstance(j.get("location"), dict) else str(j.get("location") or "")
+                    url = j.get("absolute_url") or f"https://jobs.gem.com/{item}/{j.get('id')}"
+                    jobs_out.append((f"gem:{item}:{j.get('id')}", f"Gem · {item}", j.get("title", ""), loc, url))
+
+        elif ats == "dover":
+            r = requests.get(f"https://app.dover.com/api/v1/careers-page/{item}/jobs", headers=HEADERS, timeout=12)
+            if r.status_code == 200:
+                for j in r.json().get("results", []):
+                    locs = ", ".join(
+                        l.get("name", "") for l in (j.get("locations") or []) if isinstance(l, dict)
+                    )
+                    url = f"https://app.dover.com/apply/{item}/{j.get('id')}"
+                    jobs_out.append((f"dover:{item}:{j.get('id')}", f"Dover · {item}", j.get("title", ""), locs, url))
+
+        elif ats == "workday":
+            # item format: {"name": "Company", "host": "tenant.wd3.myworkdayjobs.com", "tenant": "tenant", "site": "External"}
+            api_url = f"https://{item['host']}/wday/cxs/{item['tenant']}/{item['site']}/jobs"
+            r = requests.post(
+                api_url,
+                json={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": "AI"},
+                headers={**HEADERS, "Content-Type": "application/json"},
+                timeout=12,
+            )
+            if r.status_code == 200:
+                for j in r.json().get("jobPostings", []):
+                    ext_path = j.get("externalPath", "")
+                    url = f"https://{item['host']}/en-US/{item['site']}{ext_path}"
+                    jobs_out.append((f"workday:{item['tenant']}:{ext_path}", f"Workday · {item['name']}", j.get("title", ""), j.get("locationsText", ""), url))
+
+        elif ats == "custom_urls":
+            # item format: {"name": "Company", "url": "https://company.com/careers"}
+            r = requests.get(item["url"], headers=HEADERS, timeout=12)
+            if r.status_code == 200:
+                for href, raw_text in LINK_RE.findall(r.text):
+                    title = " ".join(TAG_RE.sub(" ", html.unescape(raw_text)).split())
+                    if len(title) < 6 or len(title) > 120:
+                        continue
+                    full_url = urljoin(item["url"], href)
+                    jobs_out.append((f"custom:{full_url}", f"Careers · {item['name']}", title, "", full_url))
     except Exception:
         pass
     return jobs_out
 
 
-def fetch_company_ats_jobs(seen):
+def fetch_all_direct_jobs(seen):
     boards = load_boards()
-    tasks = [(ats, slug) for ats, slugs in boards.items() for slug in slugs]
+    tasks = []
+    for ats in ["recruitee", "personio", "bamboohr", "gem", "dover", "workday", "custom_urls"]:
+        for item in boards.get(ats, []):
+            tasks.append((ats, item))
+
     found = []
-    with ThreadPoolExecutor(max_workers=15) as pool:
-        for batch in pool.map(_poll_company_board, tasks):
-            for job_id, source, title, loc, url, extra in batch:
+    with ThreadPoolExecutor(max_workers=20) as pool:
+        for batch in pool.map(_poll_board, tasks):
+            for job_id, source, title, loc, url in batch:
                 if not title or job_id in seen:
                     continue
-                if matches_filters(title, loc, extra):
+                require_loc = not source.startswith("Careers ·")
+                if matches_filters(title, loc, require_location=require_loc):
                     seen.add(job_id)
                     found.append((source, f"{title} ({loc})" if loc else title, url))
     return found
 
-
-# ---------- 2. Global, EU & Visa-Sponsoring Public Job APIs / RSS ----------
-
-def fetch_arbeitnow(seen):
-    found = []
-    try:
-        r = requests.get("https://www.arbeitnow.com/api/job-board-api", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            for j in r.json().get("data", []):
-                key = f"arbeitnow:{j.get('slug')}"
-                if key in seen:
-                    continue
-                title = j.get("title", "")
-                company = j.get("company_name", "")
-                loc = j.get("location", "")
-                tags = " ".join(j.get("tags", []))
-                extra = f"{'remote' if j.get('remote') else ''} {'visa sponsorship' if j.get('visa_sponsorship') else ''} {tags}"
-                if (j.get("remote") or j.get("visa_sponsorship")) and matches_filters(title, loc, extra, require_location=False):
-                    seen.add(key)
-                    label = f"{company} — {title} ({loc})"
-                    if j.get("visa_sponsorship"):
-                        label += " [Visa Sponsorship]"
-                    found.append(("Arbeitnow EU", label, j.get("url", "")))
-    except Exception:
-        pass
-    return found
-
-
-def fetch_remotive(seen):
-    found = []
-    try:
-        r = requests.get("https://remotive.com/api/remote-jobs?category=software-dev&limit=60", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            for j in r.json().get("jobs", []):
-                key = f"remotive:{j.get('id')}"
-                if key in seen:
-                    continue
-                title = j.get("title", "")
-                company = j.get("company_name", "")
-                loc = j.get("candidate_required_location", "")
-                if matches_filters(title, loc, "remote"):
-                    seen.add(key)
-                    found.append(("Remotive", f"{company} — {title} ({loc})", j.get("url", "")))
-    except Exception:
-        pass
-    return found
-
-
-def fetch_himalayas(seen):
-    found = []
-    try:
-        r = requests.get("https://himalayas.app/jobs/api?limit=60", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            for j in r.json().get("jobs", []):
-                key = f"himalayas:{j.get('guid') or j.get('applicationLink')}"
-                if key in seen:
-                    continue
-                title = j.get("title", "")
-                company = j.get("companyName", "")
-                locs = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
-                if matches_filters(title, locs, "remote"):
-                    seen.add(key)
-                    found.append(("Himalayas", f"{company} — {title} ({locs})", j.get("applicationLink", "")))
-    except Exception:
-        pass
-    return found
-
-
-def fetch_jobicy(seen):
-    found = []
-    try:
-        r = requests.get("https://jobicy.com/api/v2/remote-jobs?count=50&industry=engineering", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            for j in r.json().get("jobs", []):
-                key = f"jobicy:{j.get('id')}"
-                if key in seen:
-                    continue
-                title = html.unescape(j.get("jobTitle", ""))
-                company = html.unescape(j.get("companyName", ""))
-                loc = j.get("jobGeo", "Anywhere")
-                if matches_filters(title, loc, "remote"):
-                    seen.add(key)
-                    found.append(("Jobicy", f"{company} — {title} ({loc})", j.get("url", "")))
-    except Exception:
-        pass
-    return found
-
-
-def fetch_remoteok(seen):
-    found = []
-    try:
-        r = requests.get("https://remoteok.com/api", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            for j in r.json()[1:60]:
-                key = f"remoteok:{j.get('id')}"
-                if key in seen:
-                    continue
-                title = j.get("position", "")
-                company = j.get("company", "")
-                loc = j.get("location", "Worldwide")
-                tags = " ".join(j.get("tags") or [])
-                if matches_filters(title, loc, f"remote {tags}"):
-                    seen.add(key)
-                    found.append(("RemoteOK", f"{company} — {title} ({loc})", j.get("url", "")))
-    except Exception:
-        pass
-    return found
-
-
-def fetch_weworkremotely(seen):
-    found = []
-    try:
-        r = requests.get("https://weworkremotely.com/categories/remote-programming-jobs.rss", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            root = ET.fromstring(r.content)
-            for item in root.findall(".//item")[:50]:
-                link = (item.findtext("link") or "").strip()
-                key = f"wwr:{link}"
-                if not link or key in seen:
-                    continue
-                title = (item.findtext("title") or "").strip()
-                region = (item.findtext("region") or "Anywhere").strip()
-                if matches_filters(title, region, "remote"):
-                    seen.add(key)
-                    found.append(("WeWorkRemotely", f"{title} ({region})", link))
-    except Exception:
-        pass
-    return found
-
-
-def fetch_working_nomads(seen):
-    found = []
-    try:
-        r = requests.get("https://www.workingnomads.com/api/exposed_jobs/", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            for j in r.json()[:80]:
-                url = j.get("url", "")
-                key = f"wn:{url}"
-                if not url or key in seen:
-                    continue
-                title = j.get("title", "")
-                company = j.get("company_name", "")
-                loc = j.get("location", "Remote")
-                tags = j.get("tags", "")
-                if matches_filters(title, loc, f"remote {tags}"):
-                    seen.add(key)
-                    found.append(("WorkingNomads", f"{company} — {title} ({loc})", url))
-    except Exception:
-        pass
-    return found
-
-
-# ---------- 3. Delivery (Email First, Then Telegram) ----------
 
 def send_telegram(text, retries=3):
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
@@ -334,15 +231,7 @@ def send_jobs_email(alerts):
 
 def main():
     seen = load_seen()
-    alerts = []
-    alerts.extend(fetch_company_ats_jobs(seen))
-    alerts.extend(fetch_arbeitnow(seen))
-    alerts.extend(fetch_remotive(seen))
-    alerts.extend(fetch_himalayas(seen))
-    alerts.extend(fetch_jobicy(seen))
-    alerts.extend(fetch_remoteok(seen))
-    alerts.extend(fetch_weworkremotely(seen))
-    alerts.extend(fetch_working_nomads(seen))
+    alerts = fetch_all_direct_jobs(seen)
 
     if alerts:
         try:
@@ -357,7 +246,7 @@ def main():
                 for src, title, url in chunk
             ]
             try:
-                send_telegram("<b>New Job Alerts (Bot 3)</b>\n\n" + "\n\n".join(lines))
+                send_telegram("<b>New Direct-Career Alerts (Bot 3)</b>\n\n" + "\n\n".join(lines))
             except Exception as e:
                 print(f"[WARN] Telegram chunk {i // 10 + 1} failed: {e}")
             time.sleep(1)
