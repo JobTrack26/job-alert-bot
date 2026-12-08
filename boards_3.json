@@ -1,0 +1,30 @@
+{
+  "recruitee": [
+    "deepset",
+    "rasa",
+    "photoroom",
+    "n8n",
+    "langdock",
+    "tactiq",
+    "voiceflow",
+    "supernormal",
+    "leapsome"
+  ],
+  "personio": [
+    "aleph-alpha",
+    "parloa",
+    "merantix",
+    "celonis",
+    "helsing",
+    "deepl",
+    "neura-robotics",
+    "taktile"
+  ],
+  "bamboohr": [
+    "careem",
+    "tabby",
+    "g42",
+    "kitopi",
+    "propertyfinder"
+  ]
+}
