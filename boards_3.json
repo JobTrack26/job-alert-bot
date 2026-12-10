@@ -1,12 +1,17 @@
 {
   "recruitee": [
     "aidigital",
+    "ascendingai",
+    "clanx",
     "companiongroupltd",
     "constructivedialogue",
+    "creativeclicks",
     "deepset",
     "dvtcareers",
     "eworgmbh",
     "helloprint",
+    "hostaway",
+    "jobsatlanticvc",
     "langdock",
     "leapsome",
     "makersitegmbh",
@@ -16,8 +21,10 @@
     "qualifyzegmbh",
     "rasa",
     "riverflex",
+    "simvia",
     "spro",
     "supernormal",
+    "surfly",
     "tactiq",
     "tether",
     "thecodest",
@@ -25,10 +32,15 @@
   ],
   "personio": [
     "1komma5grad",
+    "acto",
     "aleph-alpha",
+    "beroe-inc",
     "celonis",
     "deepl",
+    "enocean",
     "helsing",
+    "jobleads",
+    "lobster-data-gmbh",
     "merantix",
     "merantix-momentum",
     "neura-robotics",
@@ -39,7 +51,8 @@
     "spread-gmbh",
     "super-ai",
     "taktile",
-    "vmray-gmbh"
+    "vmray-gmbh",
+    "zvoove"
   ],
   "bamboohr": [
     "careem",
@@ -50,15 +63,23 @@
     "tabby"
   ],
   "gem": [
+    "fledge",
     "go-cadre",
+    "hash",
     "ocient-inc-",
     "oxus",
     "signoz",
+    "spotnana",
+    "taxo-ai",
     "terminal",
     "vantora",
     "zalos-ai"
   ],
-  "dover": [],
+  "dover": [
+    "opentello",
+    "recruitingbond",
+    "trifetch"
+  ],
   "workday": [],
   "custom_urls": []
 }
