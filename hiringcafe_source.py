@@ -1,5 +1,6 @@
 import time
-import requests
+from curl_cffi import requests
+
 
 ENDPOINTS = [
     "https://hiring.cafe/api/search-jobs",
