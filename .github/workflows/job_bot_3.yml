@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - run: pip install requests
+      - run: pip install requests curl_cffi
 
       - name: Run Job Alert Bot 3
         env:
