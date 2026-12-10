@@ -46,6 +46,10 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; JobAlertBot3/1.0)"}
 LINK_RE = re.compile(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.I | re.S)
 TAG_RE = re.compile(r"<[^>]+>")
 
+from hiringcafe_source import fetch_hiringcafe_jobs
+
+# Inside your main job collection loop:
+all_jobs.extend(fetch_hiringcafe_jobs(days=3))
 
 def load_seen():
     if STATE_FILE.exists():
