@@ -10,7 +10,7 @@ import time
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 import requests
-from hiringcafe_source import fetch_hiringcafe_jobs
+
 
 
 TG_TOKEN = os.environ["TG_BOT_TOKEN_3"]
@@ -234,30 +234,7 @@ def send_jobs_email(alerts):
 def main():
     seen = load_seen()
     alerts = fetch_all_direct_jobs(seen)
-    direct_count = len(alerts)
-
-    try:
-        hc_jobs = fetch_hiringcafe_jobs(days=3)
-        hc_new = 0
-        for job in hc_jobs:
-            job_id = job["id"]
-            if job_id in seen or job["url"] in seen:
-                continue
-            if isinstance(seen, dict):
-                seen[job_id] = job["url"]
-            else:
-                seen.add(job_id)
-
-            src = f'{job["source"]} · {job["company"]}'
-            title = f'{job["title"]} ({job["location"]})'
-            alerts.append((src, title, job["url"]))
-            hc_new += 1
-        print(
-            f"[Bot 3] direct_new={direct_count} | hiringcafe_eligible={len(hc_jobs)} | hiringcafe_new={hc_new}",
-            flush=True,
-        )
-    except Exception as e:
-        print(f"[WARN] HiringCafe fetch failed: {e}", flush=True)
+    print(f"[Bot 3] direct_new={len(alerts)}", flush=True)
 
     if alerts:
         try:
