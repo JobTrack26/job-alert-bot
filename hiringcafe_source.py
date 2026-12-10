@@ -116,7 +116,7 @@ def _query_hiringcafe(search_query: str, days: int = 3, size: int = 100) -> list
 
     for url in ENDPOINTS:
         try:
-            resp = requests.post(url, json=payload, headers=HEADERS, timeout=25)
+            resp = requests.post(url, json=payload, headers=HEADERS, impersonate="chrome", timeout=25)
             if resp.status_code == 200:
                 data = resp.json()
                 return data.get("results") or data.get("jobs") or []
