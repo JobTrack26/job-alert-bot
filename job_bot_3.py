@@ -234,9 +234,12 @@ def send_jobs_email(alerts):
 def main():
     seen = load_seen()
     alerts = fetch_all_direct_jobs(seen)
+    direct_count = len(alerts)
 
     try:
-        for job in fetch_hiringcafe_jobs(days=3):
+        hc_jobs = fetch_hiringcafe_jobs(days=3)
+        hc_new = 0
+        for job in hc_jobs:
             job_id = job["id"]
             if job_id in seen or job["url"] in seen:
                 continue
@@ -248,14 +251,19 @@ def main():
             src = f'{job["source"]} · {job["company"]}'
             title = f'{job["title"]} ({job["location"]})'
             alerts.append((src, title, job["url"]))
+            hc_new += 1
+        print(
+            f"[Bot 3] direct_new={direct_count} | hiringcafe_eligible={len(hc_jobs)} | hiringcafe_new={hc_new}",
+            flush=True,
+        )
     except Exception as e:
-        print(f"[WARN] HiringCafe fetch failed: {e}")
+        print(f"[WARN] HiringCafe fetch failed: {e}", flush=True)
 
     if alerts:
         try:
             send_jobs_email(alerts)
         except Exception as e:
-            print(f"[WARN] Email send failed: {e}")
+            print(f"[WARN] Email send failed: {e}", flush=True)
 
         for i in range(0, len(alerts), 10):
             chunk = alerts[i : i + 10]
@@ -266,7 +274,7 @@ def main():
             try:
                 send_telegram("<b>New Direct-Career Alerts (Bot 3)</b>\n\n" + "\n\n".join(lines))
             except Exception as e:
-                print(f"[WARN] Telegram chunk {i // 10 + 1} failed: {e}")
+                print(f"[WARN] Telegram chunk {i // 10 + 1} failed: {e}", flush=True)
             time.sleep(1)
 
         save_seen(seen)
