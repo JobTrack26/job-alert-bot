@@ -10,6 +10,8 @@ import time
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 import requests
+from hiringcafe_source import fetch_hiringcafe_jobs
+
 
 TG_TOKEN = os.environ["TG_BOT_TOKEN_3"]
 TG_CHAT_ID = os.environ["TG_CHAT_ID"]
@@ -46,10 +48,6 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; JobAlertBot3/1.0)"}
 LINK_RE = re.compile(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.I | re.S)
 TAG_RE = re.compile(r"<[^>]+>")
 
-from hiringcafe_source import fetch_hiringcafe_jobs
-
-# Inside your main job collection loop:
-all_jobs.extend(fetch_hiringcafe_jobs(days=3))
 
 def load_seen():
     if STATE_FILE.exists():
@@ -236,6 +234,22 @@ def send_jobs_email(alerts):
 def main():
     seen = load_seen()
     alerts = fetch_all_direct_jobs(seen)
+
+    try:
+        for job in fetch_hiringcafe_jobs(days=3):
+            job_id = job["id"]
+            if job_id in seen or job["url"] in seen:
+                continue
+            if isinstance(seen, dict):
+                seen[job_id] = job["url"]
+            else:
+                seen.add(job_id)
+
+            src = f'{job["source"]} · {job["company"]}'
+            title = f'{job["title"]} ({job["location"]})'
+            alerts.append((src, title, job["url"]))
+    except Exception as e:
+        print(f"[WARN] HiringCafe fetch failed: {e}")
 
     if alerts:
         try:
