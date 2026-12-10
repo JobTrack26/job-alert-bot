@@ -97,6 +97,7 @@ def _is_eligible(job: dict) -> bool:
 
 
 def _query_hiringcafe(search_query: str, days: int = 3, size: int = 100) -> list[dict]:
+    
     payload = {
         "size": size,
         "page": 0,
@@ -115,6 +116,7 @@ def _query_hiringcafe(search_query: str, days: int = 3, size: int = 100) -> list
             "sortBy": "date",
         },
     }
+    print(f"[HiringCafe] {url} -> {resp.status_code}")
 
     for url in ENDPOINTS:
         try:
