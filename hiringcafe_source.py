@@ -56,14 +56,12 @@ def _is_eligible(job: dict) -> bool:
     if any(w in title for w in EXCLUDE_TITLE_WORDS):
         return False
 
-    # Experience cutoff: allow unspecified or <= 3 years
     min_yoe = v5.get("min_industry_and_role_yoe")
     if min_yoe is None:
         min_yoe = v5.get("min_years_experience")
     if isinstance(min_yoe, (int, float)) and min_yoe >= 4:
         return False
 
-    # Location & visa eligibility
     loc_text = " ".join([
         str(v5.get("formatted_workplace_location") or ""),
         " ".join(v5.get("workplace_countries") or []),
@@ -86,7 +84,6 @@ def _is_eligible(job: dict) -> bool:
         if any(city in loc_text for city in INDIA_CITIES):
             return True
 
-    # EU / UK / Dubai only when visa sponsorship or relocation is explicitly offered
     has_sponsorship = bool(
         v5.get("visa_sponsorship") or v5.get("relocation_assistance")
     )
@@ -97,7 +94,6 @@ def _is_eligible(job: dict) -> bool:
 
 
 def _query_hiringcafe(search_query: str, days: int = 3, size: int = 100) -> list[dict]:
-    
     payload = {
         "size": size,
         "page": 0,
@@ -116,7 +112,6 @@ def _query_hiringcafe(search_query: str, days: int = 3, size: int = 100) -> list
             "sortBy": "date",
         },
     }
-    print(f"[HiringCafe] {url} -> {resp.status_code}")
 
     for url in ENDPOINTS:
         try:
@@ -124,8 +119,9 @@ def _query_hiringcafe(search_query: str, days: int = 3, size: int = 100) -> list
             if resp.status_code == 200:
                 data = resp.json()
                 return data.get("results") or data.get("jobs") or []
-        except requests.RequestException:
-            continue
+            print(f"[HiringCafe] {url} -> HTTP {resp.status_code} ({search_query})", flush=True)
+        except requests.RequestException as e:
+            print(f"[HiringCafe] {url} error: {e}", flush=True)
     return []
 
 
@@ -134,7 +130,8 @@ def fetch_hiringcafe_jobs(days: int = 3) -> list[dict]:
     matched = []
 
     for query in SEARCH_QUERIES:
-        for raw in _query_hiringcafe(query, days=days):
+        raw_jobs = _query_hiringcafe(query, days=days)
+        for raw in raw_jobs:
             job_id = raw.get("objectID") or raw.get("id")
             if not job_id or job_id in seen_ids:
                 continue
@@ -159,6 +156,6 @@ def fetch_hiringcafe_jobs(days: int = 3) -> list[dict]:
                 "url": apply_url,
             })
 
-        time.sleep(1.5)  # polite delay between queries
+        time.sleep(1.5)
 
     return matched
