@@ -145,6 +145,7 @@
   "ashby:anyone-ai:ec2c543a-1629-4a6f-8662-06f2b1b1e474",
   "ashby:anyone-ai:f2363cc5-ea3e-4047-b7ae-f0bf5615d325",
   "ashby:anyone-ai:f3867e43-24b3-4207-9d64-a656ccfebcf9",
+  "ashby:anyone-ai:f8166f4b-16f9-4b0a-a1da-5621b241a632",
   "ashby:anyone-ai:f90e4b5c-1682-4ddf-bb00-c8a11738a393",
   "ashby:anyone-ai:ff31003d-a5aa-4afa-9ef4-1f592cac5044",
   "ashby:anyone-ai:ff43d415-ee90-4185-8f7b-82427305aac7",
@@ -2126,6 +2127,7 @@
   "gh:medallionakafirstlayerai:4063569009",
   "gh:medallionakafirstlayerai:4063902009",
   "gh:medallionakafirstlayerai:4118504009",
+  "gh:medallionakafirstlayerai:4254752009",
   "gh:metropolis:7746427003",
   "gh:mitratech:8038251",
   "gh:mitratech:8070402",
@@ -5657,6 +5659,7 @@
   "gh:samsara:8456509",
   "gh:samsara:8478587",
   "gh:samsara:8478589",
+  "gh:samsara:8498772",
   "gh:scopely:5347395008",
   "gh:scopely:5347405008",
   "gh:scopely:5372414008",
@@ -6031,6 +6034,7 @@
   "gh:stripe:8406140",
   "gh:stripe:8440115",
   "gh:stripe:8445140",
+  "gh:stripe:8499408",
   "gh:strivacity:5155432007",
   "gh:superapp:8829724002",
   "gh:superapp:8829824002",
@@ -6185,6 +6189,7 @@
   "gh:upstart:8400676",
   "gh:upstart:8433725",
   "gh:verantos:5988306004",
+  "gh:vercel:5788954004",
   "gh:vercel:6273062004",
   "gh:worldquant:4715001006",
   "gh:wurljobs:4731759006",
@@ -7621,5 +7626,6 @@
   "yc:50805124",
   "yc:50844617",
   "yc:50881178",
-  "yc:50922351"
+  "yc:50922351",
+  "yc:50942629"
 ]
