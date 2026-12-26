@@ -4,7 +4,9 @@
     "ajaia",
     "apna",
     "assistiq",
+    "avomind",
     "awesomemotive",
+    "azumo",
     "bask-health-1",
     "burq",
     "capgemini-insurance",
@@ -37,6 +39,7 @@
     "remotebase",
     "revodata-nl",
     "stackbuilders",
+    "surglobal",
     "thepeoplegroup",
     "town-web",
     "transform9",
@@ -62,6 +65,7 @@
     "BoschGroup",
     "Cacheflow",
     "ChariotSolutions",
+    "Coface",
     "Contxtio",
     "DMetrics",
     "Dev2",
@@ -115,6 +119,7 @@
     "arcadiacareers",
     "armilla-ai",
     "autonomy-health",
+    "bamboo-health-careers",
     "braingu",
     "bronco-ai",
     "chess",
@@ -140,6 +145,7 @@
     "karoo-health",
     "kick",
     "laborup",
+    "lilac-solutions",
     "logicbroker-inc",
     "matic",
     "mission-underwriting-services",
@@ -165,6 +171,7 @@
     "skillable-careers",
     "smartsuite",
     "smarttech",
+    "source",
     "sparq",
     "tachyonshift",
     "terminal",
@@ -177,7 +184,9 @@
     "vector-legal",
     "vouch-inc",
     "walden-robotics",
-    "wingz-international"
+    "widewail",
+    "wingz-international",
+    "work-truck-solutions"
   ],
   "recruitee": [
     "addepto",
@@ -217,6 +226,7 @@
     "eoliann-1670252117",
     "etraveligroup",
     "eworgmbh",
+    "hadean",
     "henryscheinone",
     "heydata",
     "keypatheducation",
@@ -247,6 +257,7 @@
     "unibuddy-1668416154",
     "unleash-amby",
     "virtasant",
+    "wagepoint",
     "xataio-1680192386"
   ],
   "pinpoint": [
@@ -265,7 +276,9 @@
     "ravelin",
     "scurri",
     "smartthings",
+    "sunking",
     "teaching-strategies",
+    "tradingtechnologies",
     "updatepromise"
   ],
   "breezy": [
@@ -283,8 +296,10 @@
     "reveleer",
     "serious-development",
     "solen-software-group",
+    "sonosim",
     "triocompany",
     "tristero",
-    "urrly"
+    "urrly",
+    "valkyrie-aero"
   ]
 }
